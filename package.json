@@ -7,9 +7,11 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "dev": "node scripts/rebuild-electron.mjs && concurrently -k \"vite --host 127.0.0.1 --port 5173 --strictPort\" \"wait-on http://127.0.0.1:5173 && electron .\"",
     "build": "tsc -p tsconfig.node.json && vite build",
-    "test": "vitest run",
+    "test": "npm run rebuild:node && vitest run",
+    "rebuild:node": "npm rebuild better-sqlite3",
+    "rebuild:electron": "node scripts/rebuild-electron.mjs",
     "lint": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "dist": "npm run build && electron-builder"
   },

@@ -1,8 +1,10 @@
 node_modules/
+.pnpm-store/
 dist/
 dist-electron/
 .npm-cache/
 .electron-builder-cache/
+.electron-home/
 .tools/
 *.db
 *.db-shm

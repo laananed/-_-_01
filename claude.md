@@ -335,5 +335,7 @@
 - 分类结构：两级分类，已确认
 - 默认分类：餐饮、交通、购物、居住、娱乐、医疗健康、学习教育、人情往来、金融服务、其他，已确认
 - 技术方案：Electron + React + TypeScript + SQLite，已确认
+- 包管理器：npm，使用 `package-lock.json`
 - 开发运行环境：Node.js 22 LTS；原因是 better-sqlite3 对当前 Node.js 26 没有可用预编译包，已确认
+- 原生模块运行规则：`npm test` 自动使用 Node.js 22 ABI，`npm run dev` 自动使用 Electron ABI；不要手动混用两种编译结果
 - 文档状态：产品设计完成，第一版 MVP 已实现，等待继续验收和迭代
