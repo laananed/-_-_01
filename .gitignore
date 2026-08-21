@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-electron/
 .npm-cache/
+.electron-builder-cache/
 .tools/
 *.db
 *.db-shm
