@@ -1,0 +1,19 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { CategoryRecord, ExpenseRecord } from '../main/db/types.js';
+import ExpenseForm from './components/ExpenseForm';
+import ExpenseList from './components/ExpenseList';
+import CategoryManager from './components/CategoryManager';
+import { formatFenToYuan } from './formatters';
+import { getMonthSummary } from '../main/services/export-service.js';
+
+type View = 'home' | 'categories';
+
+export default function App() {
+  const [view, setView] = useState<View>('home'); const [categories, setCategories] = useState<CategoryRecord[]>([]); const [expenses, setExpenses] = useState<ExpenseRecord[]>([]); const [editing, setEditing] = useState<ExpenseRecord | null>(null); const [showForm, setShowForm] = useState(false);
+  const refresh = async () => { const [nextCategories, nextExpenses] = await Promise.all([window.ledgerApi.categories.listEnabled(), window.ledgerApi.expenses.list()]); setCategories(nextCategories); setExpenses(nextExpenses); };
+  useEffect(() => { void refresh(); }, []);
+  const monthSummary = useMemo(() => getMonthSummary(expenses, new Date().toISOString().slice(0, 7)), [expenses]);
+  async function deleteExpense(id: number) { if (window.confirm('确定删除这笔账单吗？删除后不会再显示。')) { await window.ledgerApi.expenses.delete(id); await refresh(); } }
+  function startEdit(expense: ExpenseRecord) { setEditing(expense); setShowForm(true); setView('home'); }
+  return <div className="layout"><aside className="sidebar"><div className="brand"><span className="brand-mark">黑</span><div><strong>黑马记账</strong><small>离线 · 私人账本</small></div></div><nav><button className={view === 'home' ? 'nav-item active' : 'nav-item'} onClick={() => setView('home')}>总览</button><button className={view === 'categories' ? 'nav-item active' : 'nav-item'} onClick={() => setView('categories')}>分类管理</button></nav><div className="sidebar-foot">所有数据保存在本机</div></aside><main className="content"><header className="topbar"><div><p className="eyebrow">PERSONAL LEDGER</p><h1>{view === 'home' ? '今天也要清楚每一笔' : '管理你的分类'}</h1></div>{view === 'home' && <button className="primary" onClick={() => { setEditing(null); setShowForm(true); }}>＋ 记一笔</button>}</header>{view === 'home' ? <><section className="summary-grid"><div className="summary-card featured"><span>本月总支出</span><strong>{formatFenToYuan(monthSummary.totalFen)}</strong><small>共 {monthSummary.count} 笔记录</small></div><div className="summary-card"><span>全部支出</span><strong>{formatFenToYuan(expenses.reduce((sum, item) => sum + item.amountFen, 0))}</strong><small>本地累计</small></div><div className="summary-card"><span>分类数量</span><strong>{categories.filter((item) => item.parentId === null).length}</strong><small>个一级分类</small></div></section>{showForm && <ExpenseForm categories={categories} editing={editing} onSaved={async () => { setShowForm(false); setEditing(null); await refresh(); }} onCancel={() => { setShowForm(false); setEditing(null); }} />}<section className="panel"><div className="panel-header"><div><p className="eyebrow">THIS MONTH</p><h2>分类排行</h2></div><div className="toolbar"><button className="ghost" onClick={() => void window.ledgerApi.data.exportCsv()}>导出 CSV</button><button className="ghost" onClick={() => void window.ledgerApi.data.backup()}>备份</button><button className="ghost" onClick={() => void window.ledgerApi.data.restore().then(refresh)}>恢复</button></div></div>{monthSummary.byCategory.length === 0 ? <div className="empty">本月还没有支出统计。</div> : <div className="ranking-list">{monthSummary.byCategory.map((item) => <div className="ranking-row" key={item.name}><span>{item.name}</span><strong>{formatFenToYuan(item.totalFen)}</strong></div>)}</div>}</section><ExpenseList expenses={expenses} onEdit={startEdit} onDelete={(id) => void deleteExpense(id)} /></> : <CategoryManager categories={categories} onChanged={() => void refresh()} />}</main></div>;
+}

@@ -1,0 +1,6 @@
+import type { ExpenseRecord } from '../../main/db/types.js';
+import { formatDate, formatFenToYuan } from '../formatters';
+
+export default function ExpenseList({ expenses, onEdit, onDelete }: { expenses: ExpenseRecord[]; onEdit: (expense: ExpenseRecord) => void; onDelete: (id: number) => void }) {
+  return <section className="panel"><div className="panel-header"><div><p className="eyebrow">RECENT RECORDS</p><h2>最近账单</h2></div><span className="muted">{expenses.length} 笔</span></div>{expenses.length === 0 ? <div className="empty">还没有账单，先记录第一笔支出吧。</div> : <div className="expense-list">{expenses.map((expense) => <article className="expense-row" key={expense.id}><div className="expense-icon">{expense.categoryName.slice(0, 1)}</div><div className="expense-info"><strong>{expense.subCategoryName}</strong><span>{expense.merchant || expense.note || expense.categoryName} · {formatDate(expense.spentAt)}</span></div><strong className="expense-amount">{formatFenToYuan(expense.amountFen)}</strong><button className="icon-button" onClick={() => onEdit(expense)} aria-label="编辑">编辑</button><button className="icon-button danger-text" onClick={() => onDelete(expense.id)} aria-label="删除">删除</button></article>)}</div>}</section>;
+}
